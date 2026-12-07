@@ -1,0 +1,35 @@
+name: Raidkalender aktualisieren
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # alle 10 Minuten (GitHub kann etwas verzögern)
+  workflow_dispatch:          # manuell startbar im Reiter "Actions"
+    inputs:
+      debug:
+        description: "Debug-Ausgabe (zeigt gefundene Raid-Helper-Embeds)"
+        required: false
+        default: "0"
+
+concurrency:
+  group: raidkalender
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kalender aktualisieren
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          GUILD_ID: ${{ vars.GUILD_ID }}
+          CHANNEL_10: ${{ vars.CHANNEL_10 }}
+          CHANNEL_20: ${{ vars.CHANNEL_20 }}
+          CHANNEL_40: ${{ vars.CHANNEL_40 }}
+          CALENDAR_CHANNEL_ID: ${{ vars.CALENDAR_CHANNEL_ID }}
+          DEBUG: ${{ github.event.inputs.debug || '0' }}
+        run: python update_calendar.py
