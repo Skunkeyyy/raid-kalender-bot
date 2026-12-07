@@ -135,7 +135,7 @@ def read_events(token, guild_id, channel_id, raid_helper_id, debug=False):
 
 def build_body(groups, calendar_url, now, grace_hours, max_per=MAX_PER_CATEGORY):
     lines = [
-        f"# 🗓️ {MARKER} · Campfire 🔥",
+        f"# 🗓️ {MARKER}",
         "",
         "📅 **Gesamtkalender mit allen Terminen:**",
         f"👉 [Raid-Helper Kalender öffnen](<{calendar_url}>)",
