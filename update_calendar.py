@@ -84,6 +84,22 @@ def embed_text(embed):
     return "\n".join(p for p in parts if p)
 
 
+def decode_emoji_title(text):
+    """Raid-Helper schreibt Titel oft mit Buchstaben-Emojis (:H: :Y: ...); daraus wieder Text machen."""
+    found = list(re.finditer(r"<a?:(\w+):\d+>", text))
+    if sum(1 for m in found if len(m.group(1)) == 1) < 3:
+        return text
+    out = ""
+    for m in found:
+        name = m.group(1)
+        if len(name) == 1:
+            out += name
+        elif name.lower() == "empty":
+            out += " "
+    out = re.sub(r"\s+", " ", out).strip()
+    return out.title() if out.isupper() else out
+
+
 def clean_title(title):
     """Titel für die Übersicht aufräumen."""
     title = re.sub(r"[\[\]]", "", title)           # eckige Klammern brechen Links
@@ -127,9 +143,12 @@ def read_events(token, guild_id, channel_id, raid_helper_id, debug=False):
         title = embeds[0].get("title", "") if embeds else ""
         if not title:
             title = (msg.get("content") or "").split("\n")[0]
-        title = clean_title(title)
+        title = clean_title(decode_emoji_title(title))
         if not title and embeds:
-            title = clean_title((embeds[0].get("description") or "").split("\n")[0])[:60]
+            for line in (embeds[0].get("description") or "").split("\n"):
+                title = clean_title(decode_emoji_title(line))[:60]
+                if title:
+                    break
         events.append({
             "title": title or "Raid",
             "ts": int(match.group(1)),
