@@ -33,7 +33,7 @@ MAX_PER_CATEGORY = 10            # Schutz vor dem 2000-Zeichen-Limit
 TS_RE = re.compile(r"<t:(\d{9,11})(?::[a-zA-Z])?>")
 
 CATEGORIES = [
-    ("CHANNEL_10", "🔟 10er-Raids"),
+    ("CHANNEL_10", "1️⃣0️⃣ 10er-Raids"),
     ("CHANNEL_20", "2️⃣0️⃣ 20er-Raids"),
     ("CHANNEL_40", "4️⃣0️⃣ 40er-Raids"),
 ]
