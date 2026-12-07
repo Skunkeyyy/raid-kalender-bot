@@ -2,7 +2,7 @@ name: Raidkalender aktualisieren
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # alle 10 Minuten (GitHub kann etwas verzögern)
+    - cron: "4,14,24,34,44,54 * * * *"   # alle 10 Minuten, versetzt (GitHub kann etwas verzögern)
   workflow_dispatch:          # manuell startbar im Reiter "Actions"
     inputs:
       debug:
