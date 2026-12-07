@@ -161,6 +161,8 @@ def build_body(groups, calendar_url, now, grace_hours, max_per=MAX_PER_CATEGORY)
         "",
         "ℹ️ **So funktioniert's:** Klick auf den Raid, um dich im jeweiligen Event anzumelden. "
         "Die Zeiten werden in **deiner** Zeitzone angezeigt.",
+        "",
+        "ℹ️ **Aktualisierung:** Der Kalender wird automatisch etwa alle 10 Minuten aktualisiert.",
     ]
     return "\n".join(lines)
 
