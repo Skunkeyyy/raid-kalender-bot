@@ -16,7 +16,7 @@ Optional:
   RAID_HELPER_BOT_ID  Standard 579155972115660803
   CALENDAR_URL        Link zum Raid-Helper-Kalender
   GRACE_HOURS         Wie lange ein begonnener Raid noch gelistet wird (Standard 3)
-  DEBUG=1             Gibt die gefundenen Embeds aus (zum Prüfen des Formats)
+  DEBUG=1             Gibt die gefundenen Nachrichten aus (zum Prüfen des Formats)
   DRY_RUN=1           Nur ausgeben, nichts in Discord ändern
 """
 import json
@@ -96,24 +96,40 @@ def read_events(token, guild_id, channel_id, raid_helper_id, debug=False):
     """Liest die Raid-Helper-Events eines Channels."""
     messages = api("GET", f"/channels/{channel_id}/messages?limit=100", token)
     events = []
+    if debug:
+        print(f"=== Channel {channel_id}: {len(messages or [])} Nachrichten ===")
     for msg in messages or []:
-        if msg.get("author", {}).get("id") != raid_helper_id:
+        author = msg.get("author", {})
+        embeds = msg.get("embeds", []) or []
+        if debug:
+            print(f"--- Nachricht {msg['id']} | Autor {author.get('id')} "
+                  f"({author.get('username')}, bot={author.get('bot')}) | "
+                  f"Embeds: {len(embeds)} | Komponenten: {len(msg.get('components') or [])}")
+            print("Inhalt:", (msg.get("content") or "")[:300])
+            for emb in embeds:
+                print("Embed:", json.dumps(emb, ensure_ascii=False)[:1500])
+            if msg.get("components"):
+                print("Komponenten:", json.dumps(msg["components"], ensure_ascii=False)[:800])
+        if not author.get("bot"):
             continue
-        for embed in msg.get("embeds", []):
-            text = embed_text(embed)
+        # Alle Texte der Nachricht (Embeds, Inhalt, Komponenten) nach Zeitstempeln durchsuchen.
+        texts = [embed_text(e) for e in embeds]
+        texts.append(msg.get("content") or "")
+        texts.append(json.dumps(msg.get("components") or [], ensure_ascii=False))
+        text = "\n".join(t for t in texts if t)
+        match = TS_RE.search(text)
+        if not match:
             if debug:
-                print(f"--- Nachricht {msg['id']} ---\n{text}\n")
-            match = TS_RE.search(text)
-            if not match:
-                if debug:
-                    print("(kein Zeitstempel gefunden, übersprungen)")
-                continue
-            events.append({
-                "title": clean_title(embed.get("title", "")),
-                "ts": int(match.group(1)),
-                "url": f"https://discord.com/channels/{guild_id}/{channel_id}/{msg['id']}",
-            })
-            break  # ein Embed pro Nachricht reicht
+                print("(kein Zeitstempel gefunden, übersprungen)")
+            continue
+        title = embeds[0].get("title", "") if embeds else ""
+        if not title:
+            title = (msg.get("content") or "").split("\n")[0]
+        events.append({
+            "title": clean_title(title),
+            "ts": int(match.group(1)),
+            "url": f"https://discord.com/channels/{guild_id}/{channel_id}/{msg['id']}",
+        })
     return events
 
 
