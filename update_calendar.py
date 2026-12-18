@@ -44,6 +44,10 @@ CATEGORIES = [
 ]
 
 
+def footer(checked, changed):
+    return f"🔄 *Zuletzt geprüft:* <t:{checked}:f> · ✏️ *Zuletzt angepasst:* <t:{changed}:f>"
+
+
 def env(name, default=None, required=False):
     value = os.environ.get(name, default)
     if required and not value:
@@ -224,7 +228,7 @@ def main():
     # Bei vielen Terminen schrittweise kürzen, bis die Nachricht ins 2000-Zeichen-Limit passt.
     for limit in range(MAX_PER_CATEGORY, 0, -1):
         body = build_body(groups, calendar_url, now, grace, limit)
-        full = f"{body}\n🔄 *Zuletzt aktualisiert:* <t:{now}:f>"
+        full = f"{body}\n{footer(now, now)}"
         if len(full) <= 2000:
             break
     else:
@@ -241,11 +245,17 @@ def main():
     if existing is None:
         api("POST", f"/channels/{calendar_channel}/messages", token, payload)
         print("Kalendernachricht neu gepostet. Bitte im Channel anpinnen.")
-    elif existing["content"].rsplit("\n", 1)[0] == body:
-        print("Keine Änderung, nichts zu tun.")
     else:
+        old = existing["content"]
+        changed = now
+        if old.rsplit("\n", 1)[0] == body:
+            # Inhalt gleich: Zeitpunkt der letzten Anpassung aus der alten Nachricht übernehmen
+            m = re.search(r"Zuletzt (?:aktualisiert|angepasst):\*\s*<t:(\d{9,11})", old)
+            if m:
+                changed = int(m.group(1))
+        payload["content"] = f"{body}\n{footer(now, changed)}"
         api("PATCH", f"/channels/{calendar_channel}/messages/{existing['id']}", token, payload)
-        print("Kalendernachricht aktualisiert.")
+        print("Kalendernachricht aktualisiert." if changed == now else "Inhalt unverändert, nur 'zuletzt geprüft' aktualisiert.")
 
 
 if __name__ == "__main__":
