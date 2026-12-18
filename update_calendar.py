@@ -32,6 +32,11 @@ MARKER = "RAIDKALENDER"          # steht in der ersten Zeile der Kalendernachric
 MAX_PER_CATEGORY = 10            # Schutz vor dem 2000-Zeichen-Limit
 TS_RE = re.compile(r"<t:(\d{9,11})(?::[a-zA-Z])?>")
 
+NOTE_40 = (
+    "🐉 **Bis auf Weiteres (b.a.w.)** findet der 40er Onyxia-Raid gemeinsam mit und von **TBD** organisiert statt.\n"
+    "👉 [Zum Discord-Kanal von TBD](<https://discord.com/channels/632205731302604801/1579955698614407330>)"
+)
+
 CATEGORIES = [
     ("CHANNEL_10", "1️⃣0️⃣ 10er-Raids"),
     ("CHANNEL_20", "2️⃣0️⃣ 20er-Raids"),
@@ -172,6 +177,8 @@ def build_body(groups, calendar_url, now, grace_hours, max_per=MAX_PER_CATEGORY)
             key=lambda e: e["ts"],
         )
         lines += ["", f"## {label}"]
+        if "40er" in label:
+            lines.append(NOTE_40)
         if not upcoming:
             lines.append("*Aktuell keine Termine geplant.*")
             continue
