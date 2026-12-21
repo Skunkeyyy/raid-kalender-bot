@@ -19,6 +19,7 @@ Optional:
   DEBUG=1             Gibt die gefundenen Nachrichten aus (zum Prüfen des Formats)
   DRY_RUN=1           Nur ausgeben, nichts in Discord ändern
 """
+import functools
 import json
 import os
 import re
@@ -119,6 +120,24 @@ def clean_title(title):
     return title
 
 
+@functools.lru_cache(maxsize=None)
+def fetch_description(event_id):
+    """Beschreibung des Events über die öffentliche Raid-Helper-Schnittstelle holen."""
+    req = urllib.request.Request(
+        f"https://raid-helper.xyz/api/event/{event_id}",
+        headers={"User-Agent": "Mozilla/5.0 (raid-kalender-bot)"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read())
+    except Exception as err:
+        print(f"Beschreibung für {event_id} nicht lesbar: {err}")
+        return ""
+    text = re.sub(r"<a?:\w+:\d+>", "", str(data.get("description") or ""))
+    text = re.sub(r"\s+", " ", text).strip().replace('"', "'")
+    return (text[:117] + "…") if len(text) > 120 else text
+
+
 def read_events(token, guild_id, channel_id, raid_helper_id, debug=False):
     """Liest die Raid-Helper-Events eines Channels."""
     messages = api("GET", f"/channels/{channel_id}/messages?limit=100", token)
@@ -162,6 +181,7 @@ def read_events(token, guild_id, channel_id, raid_helper_id, debug=False):
             "title": title or "Raid",
             "ts": int(match.group(1)),
             "url": f"https://discord.com/channels/{guild_id}/{channel_id}/{msg['id']}",
+                "id": msg["id"],
         })
     return events
 
@@ -188,6 +208,9 @@ def build_body(groups, calendar_url, now, grace_hours, max_per=MAX_PER_CATEGORY)
             continue
         for e in upcoming[:max_per]:
             lines.append(f"⚔️ [{e['title']}](<{e['url']}>) · <t:{e['ts']}:F> · <t:{e['ts']}:R>")
+            desc = fetch_description(e["id"])
+            if desc:
+                lines.append(f'"{desc}"')
         if len(upcoming) > max_per:
             lines.append(f"*… und {len(upcoming) - max_per} weitere im Kalender.*")
     lines += [
