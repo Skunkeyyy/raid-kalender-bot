@@ -34,7 +34,7 @@ MAX_PER_CATEGORY = 10            # Schutz vor dem 2000-Zeichen-Limit
 TS_RE = re.compile(r"<t:(\d{9,11})(?::[a-zA-Z])?>")
 
 NOTE_40 = (
-    "🐉 **Bis auf Weiteres (b.a.w.)** findet der 40er Onyxia-Raid gemeinsam mit und von **TBD** organisiert statt.\n"
+    "🐉 **Update:** TBD geht den 40er Onyxia-Raid jetzt **alleine** an. Wir planen daher einen **eigenen Onyxia-Raid**; die Termine erscheinen hier im Kalender.\n"
     "👉 [Zum Discord-Kanal von TBD](<https://discord.com/channels/632205731302604801/1579955698614407330>)"
 )
 
